@@ -1,0 +1,139 @@
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+
+using namespace std;
+
+// --- ЗАВДАННЯ 1: Клас Matrix (варіант 9, табл. 14.1) ---
+class Matrix
+{
+public:
+    int m, n;
+    double **a;
+
+    Matrix(int rows, int cols) // конструктор
+    {
+        m = rows;
+        n = cols;
+        a = new double*[m];
+        for (int i = 0; i < m; i++)
+        {
+            a[i] = new double[n];
+            for (int j = 0; j < n; j++)
+                a[i][j] = 0.0;
+        }
+    }
+
+    ~Matrix() // деструктор
+    {
+        for (int i = 0; i < m; i++)
+            delete[] a[i];
+        delete[] a;
+    }
+
+    void print()
+    {
+        for (int i = 0; i < m; i++)
+        {
+            for (int j = 0; j < n; j++)
+                cout << setw(6) << a[i][j] << " ";
+            cout << endl;
+        }
+    }
+
+    void add(const Matrix &B, Matrix &res)
+    {
+        for (int i = 0; i < m; i++)
+            for (int j = 0; j < n; j++)
+                res.a[i][j] = a[i][j] + B.a[i][j];
+    }
+
+    void multiplyScalar(double alpha, Matrix &res)
+    {
+        for (int i = 0; i < m; i++)
+            for (int j = 0; j < n; j++)
+                res.a[i][j] = alpha * a[i][j];
+    }
+
+    void multiply(const Matrix &B, Matrix &res)
+    {
+        for (int i = 0; i < m; i++)
+            for (int k = 0; k < B.n; k++)
+            {
+                res.a[i][k] = 0;
+                for (int j = 0; j < n; j++)
+                    res.a[i][k] += a[i][j] * B.a[j][k];
+            }
+    }
+
+    void transpose(Matrix &res)
+    {
+        for (int i = 0; i < m; i++)
+            for (int j = 0; j < n; j++)
+                res.a[j][i] = a[i][j];
+    }
+};
+
+// --- ЗАВДАННЯ 2: Клас Function (варіант 9, табл. 1) ---
+class Function
+{
+public:
+    float x;
+    int i;
+
+    Function(int initi) // конструктор
+    {
+        i = initi;
+    }
+
+    ~Function() {} // деструктор
+
+    float f()
+    {
+        return (i * x) / (2.5 * i + x / i) + pow(exp(x), i + 1);
+    }
+};
+
+int main()
+{
+    cout << "=== ЗАВДАННЯ 1: Клас Matrix ===" << endl;
+    Matrix A(2, 2); // статичний об'єкт
+    A.a[0][0] = 1; A.a[0][1] = 2;
+    A.a[1][0] = 3; A.a[1][1] = 4;
+
+    Matrix B(2, 2); // статичний об'єкт
+    B.a[0][0] = 5; B.a[0][1] = 6;
+    B.a[1][0] = 7; B.a[1][1] = 8;
+
+    Matrix *pC = new Matrix(2, 2); // динамічний об'єкт
+
+    A.add(B, *pC);
+    cout << "A + B:" << endl;
+    pC->print();
+
+    A.multiplyScalar(2.0, *pC);
+    cout << "A * 2:" << endl;
+    pC->print();
+
+    A.multiply(B, *pC);
+    cout << "A * B:" << endl;
+    pC->print();
+
+    A.transpose(*pC);
+    cout << "A^T:" << endl;
+    pC->print();
+
+    delete pC;
+
+    cout << "\n=== ЗАВДАННЯ 2: Клас Function ===" << endl;
+    Function obj(9); // статичний об'єкт
+    obj.x = 0;
+    cout << "f(0) = " << obj.f() << endl;
+
+    Function *pobj = new Function(9); // динамічний об'єкт
+    pobj->x = -1;
+    cout << "f(-1) = " << pobj->f() << endl;
+    delete pobj;
+
+    return 0;
+}
